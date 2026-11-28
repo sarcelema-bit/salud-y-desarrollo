@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salud y Desarrollo">
+<meta name="theme-color" content="#0f1719">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Salud y Desarrollo</title>
+<style>
+:root{--bg:#0f1719;--card:#172226;--card2:#1d2b30;--line:#26363b;--ink:#e8efe9;--muted:#8fa39b;--em:#34b38a;--em2:#1f7a5c;--gold:#d8b34a;--clay:#e07a5f;--blue:#6fa8dc;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'SF Pro Text','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom));}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.3px;}
+header .sub{font-size:12px;color:var(--muted);}
+header input[type=date]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:14px;font-family:inherit;}
+main{padding:4px 14px 0;}
+.view{display:none;}.view.on{display:block;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;}
+.card h2{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.card h2 .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:var(--card2);color:var(--muted);}
+.tag.ok{background:rgba(52,179,138,.18)!important;color:var(--em)!important;}
+.tag.pend{background:rgba(224,122,95,.16)!important;color:var(--clay)!important;}
+.sec{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--em);font-weight:800;margin:18px 4px 10px;}
+.muted{color:var(--muted);font-size:13px;}
+.small{font-size:12px;color:var(--muted);}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 5px;}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px;font-family:inherit;}
+textarea{min-height:64px;resize:vertical;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--em);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+button{font-family:inherit;cursor:pointer;}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--em2);color:#fff;font-size:15px;font-weight:800;margin-top:10px;}
+.btn.alt{background:var(--card2);color:var(--ink);border:1.5px solid var(--line);}
+.btn.clay{background:var(--clay);}
+.btn:active,.chipbtn:active{transform:scale(.98);}
+.chipbtn{background:var(--card2);border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 6px;font-size:13px;font-weight:700;}
+.check{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;margin-top:8px;font-size:15px;}
+.check input{width:24px;height:24px;accent-color:var(--em);flex-shrink:0;}
+.check.done{border-color:var(--em2);}
+.bar{height:10px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:8px;}
+.fill{height:100%;background:linear-gradient(90deg,var(--em2),var(--em));border-radius:6px;transition:width .3s;}
+.fill.clay{background:linear-gradient(90deg,#b9573e,var(--clay));}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;}
+.kpi .l{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.kpi .n{font-size:26px;font-weight:800;letter-spacing:-1px;margin-top:2px;}
+.kpi .n small{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:0;}
+.kpi .s{font-size:12px;color:var(--muted);}
+.step{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);}
+.step:last-child{border-bottom:none;}
+.step .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;}
+.step.ok .dot{background:var(--em);border-color:var(--em);color:#08251b;}
+.step .t{flex:1;font-size:14px;}
+.step .t small{display:block;color:var(--muted);font-size:12px;}
+.step .go{font-size:13px;color:var(--em);font-weight:700;background:none;border:none;}
+.quote{font-size:15px;font-style:italic;line-height:1.5;}
+.quote small{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:6px;}
+.breath{width:170px;height:170px;margin:10px auto 4px;border-radius:50%;background:radial-gradient(circle,rgba(52,179,138,.5),rgba(31,122,92,.15));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;transform:scale(.7);transition:transform 4s ease-in-out;}
+.breath.big{transform:scale(1);}
+.timer{text-align:center;font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:6px;}
+.aff{padding:13px;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;margin-top:8px;font-size:15px;display:flex;gap:10px;align-items:center;}
+.aff.done{border-color:var(--em2);}
+.aff span{flex:1;}
+.aff b{font-size:12px;color:var(--muted);white-space:nowrap;}
+.decl{width:100%;padding:18px;border-radius:14px;border:2px solid var(--gold);background:transparent;color:var(--gold);font-size:17px;font-weight:800;margin-top:6px;}
+.decl.done{background:var(--gold);color:#2b2205;}
+details{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;margin-top:8px;padding:11px 12px;}
+details summary{font-size:14px;cursor:pointer;list-style:none;}
+details summary::-webkit-details-marker{display:none;}
+details p{margin-top:8px;font-size:15px;color:var(--em);font-weight:700;}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.item:last-child{border-bottom:none;}
+.item small{display:block;color:var(--muted);font-size:12px;}
+.item .x{background:none;border:none;color:var(--muted);font-size:18px;padding:4px 8px;}
+.slider{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.slider span{flex:1;font-size:13px;}
+.slider input{flex:1.2;accent-color:var(--em);}
+.slider b{width:22px;text-align:right;}
+.doses{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px;}
+.dose{text-align:center;padding:8px 2px;border-radius:10px;background:var(--em2);font-size:12px;font-weight:800;}
+.dose small{display:block;font-size:9px;font-weight:600;opacity:.8;}
+.goal{margin-top:12px;}
+.goal .top{display:flex;justify-content:space-between;font-size:13px;}
+.goal .top b{color:var(--em);}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,25,.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+nav .in{display:flex;width:100%;max-width:640px;}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:10px;font-weight:700;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;}
+nav button i{font-style:normal;font-size:20px;}
+nav button.on{color:var(--em);}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--em2);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;white-space:nowrap;}
+#toast.bad{background:var(--clay);}
+.warn{background:rgba(224,122,95,.14);border:1px solid var(--clay);color:#f3b7a6;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none;}
+svg text{fill:var(--muted);font-size:10px;font-family:inherit;}
+.hide{display:none;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chip{background:var(--card2);border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:7px 11px;font-size:13px;}
+.chip:active{border-color:var(--em);}
+.hl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink);}
+.hl b{color:var(--muted);font-weight:700;}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="hello">Hola</h1><div class="sub" id="dateLabel"></div></div>
+  <input type="date" id="dayPick" aria-label="Día">
+</header>
+<main>
+<div class="warn" id="storeWarn">⚠️ Aquí los datos no se guardan. Abre el archivo en Safari de tu iPhone.</div>
+
+<!-- ============ HOY ============ -->
+<section class="view on" id="v-hoy">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Peso</div><div class="n" id="kW">—</div><div class="s" id="kWd"></div></div>
+    <div class="kpi"><div class="l">Racha de integridad</div><div class="n" id="kStreak">0 <small>días</small></div><div class="s">3 de 3 compromisos</div></div>
+  </div>
+  <div class="card"><h2>Tu día <span class="tag" id="dayScore"></span></h2><div id="todaySteps"></div></div>
+  <div class="card"><h2>Agua</h2><div class="muted"><b id="hWater">0</b> de 2000 ml</div><div class="bar"><div class="fill" id="hWaterBar" style="width:0"></div></div></div>
+  <div class="card"><h2>Principio del día</h2><div class="quote" id="pQuote"></div></div>
+</section>
+
+<!-- ============ MAÑANA ============ -->
+<section class="view" id="v-manana">
+  <div class="card"><h2>🌅 Al despertar <span class="tag" id="mTag"></span></h2>
+    <div class="muted">Antes de mirar mensajes. Unos 10 minutos.</div>
+    <div class="row2" style="margin-top:6px;">
+      <div><label class="f">Peso en ayunas (kg)</label><input type="number" step="0.01" inputmode="decimal" id="mKg" placeholder="78.50"></div>
+      <div><label class="f">&nbsp;</label><button class="btn" style="margin-top:0;" onclick="saveWeight()">Guardar peso</button></div>
+    </div>
+    <label class="check"><input type="checkbox" data-b="morning.water"> Vaso de agua al despertar (250 ml)</label>
+  </div>
+
+  <div class="card"><h2>Anoche <span class="small" id="yLabel"></span></h2>
+    <label class="check"><input type="checkbox" data-b="commits.phone" data-d="yest"> Celular fuera 60 min antes de dormir</label>
+    <label class="check"><input type="checkbox" data-b="commits.read" data-d="yest"> Leí 5 páginas</label>
+  </div>
+
+  <div class="card"><h2>1 · Respirar 2 min <span class="tag" id="tBreath"></span></h2>
+    <div class="breath" id="breathBall">Listo</div>
+    <div class="timer" id="breathTime">2:00</div>
+    <div class="small" style="text-align:center;">Inhala 4 · Sostén 4 · Exhala 4</div>
+    <button class="btn" id="breathBtn" onclick="startBreath()">Empezar</button>
+  </div>
+
+  <div class="card"><h2>2 · Tres gratitudes</h2>
+    <input type="text" data-b="morning.grat.0" placeholder="Agradezco a / por…">
+    <input type="text" data-b="morning.grat.1" placeholder="Agradezco a / por…" style="margin-top:8px;">
+    <input type="text" data-b="morning.grat.2" placeholder="Agradezco a / por…" style="margin-top:8px;">
+  </div>
+
+  <div class="card"><h2>3 · Una idea leída</h2>
+    <textarea data-b="morning.idea" placeholder="Lee 1 página y anota la idea que te quedó"></textarea>
+  </div>
+
+  <div class="card"><h2>4 · Visualizar 1 min <span class="tag" id="tVisu"></span></h2>
+    <div class="muted">Cierra los ojos. Mira tu día desde tu mejor versión: cómo decides, cómo hablas, cómo terminas.</div>
+    <div class="timer" id="visuTime">1:00</div>
+    <button class="btn" id="visuBtn" onclick="startVisu()">Empezar</button>
+  </div>
+
+  <div class="card"><h2>5 · Declaración</h2>
+    <div class="muted">Dila en voz alta y tócala.</div>
+    <button class="decl" id="declBtn" onclick="toggleDecl()">Hoy actúo con poder y enfoque</button>
+    <div class="small" style="margin-top:14px;">Afirmaciones · toca una: 30 s para sentirla</div>
+    <div id="affList"></div>
+    <div class="timer hide" id="affTime">0:30</div>
+  </div>
+</section>
+
+<!-- ============ DÍA ============ -->
+<section class="view" id="v-dia">
+  <div class="card"><h2>🏃 Ejercicio de hoy</h2>
+    <div id="routineToday" class="quote" style="font-style:normal;"></div>
+    <label class="check"><input type="checkbox" data-b="strength"> Hice fuerza o movilidad</label>
+    <details style="margin-top:10px;"><summary>➕ Registrar carrera</summary>
+      <div class="row2"><div><label class="f">Distancia (km)</label><input type="number" step="0.01" inputmode="decimal" id="rKm" placeholder="5.05"></div>
+      <div><label class="f">Tiempo (min)</label><input type="number" step="0.1" inputmode="decimal" id="rMin" placeholder="32.5"></div></div>
+      <div class="row2"><div><label class="f">Frec. cardíaca</label><input type="number" inputmode="numeric" id="rHr" placeholder="145"></div>
+      <div><label class="f">Esfuerzo</label><select id="rEff"><option value="mod">Moderado</option><option value="dif">Difícil</option></select></div></div>
+      <button class="btn" onclick="saveRun()">Guardar carrera</button>
+    </details>
+    <div id="runsToday"></div>
+  </div>
+
+  <div class="card"><h2>💧 Agua <span class="tag" id="wTag"></span></h2>
+    <div class="muted"><b id="dWater">0</b> de 2000 ml</div>
+    <div class="bar"><div class="fill" id="dWaterBar" style="width:0"></div></div>
+    <div class="row3" style="margin-top:10px;">
+      <button class="chipbtn" onclick="addWater(250)">+ vaso<br><span class="small">250</span></button>
+      <button class="chipbtn" onclick="addWater(500)">+ botella<br><span class="small">500</span></button>
+      <button class="chipbtn" onclick="addWater(1000)">+ litro<br><span class="small">1000</span></button>
+    </div>
+    <div class="row2" style="margin-top:8px;"><input type="number" inputmode="numeric" id="wCustom" placeholder="otra cantidad (ml)"><button class="chipbtn" onclick="addWaterCustom()">Agregar / restar</button></div>
+    <label class="check"><input type="checkbox" data-b="creatine"> Creatina 3 g</label>
+  </div>
+
+  <div class="card"><h2>✅ Mis 3 compromisos <span class="tag" id="cTag"></span></h2>
+    <label class="check"><input type="checkbox" data-b="commits.walk"> Caminar 15 min sin pantallas <span class="small">· al final del trabajo</span></label>
+    <div class="small" style="margin-top:10px;">«Celular fuera» y «5 páginas» se marcan mañana al despertar, porque pasan después de guardar el celular.</div>
+  </div>
+
+  <div class="card"><h2>🤝 Contribución</h2>
+    <select id="ctType"><option>Escucha atenta</option><option>Compartir sabiduría</option><option>Excelencia laboral</option><option>Amabilidad cotidiana</option></select>
+    <label class="f">¿Qué hiciste?</label><input type="text" id="ctDesc" placeholder="Escuché a… sin mirar el celular">
+    <label class="f">¿Cómo te sentiste?</label><input type="text" id="ctFeel" placeholder="En paz, útil…">
+    <button class="btn" onclick="addContrib()">Guardar</button>
+    <div id="ctList"></div>
+  </div>
+
+  <div class="card"><h2>🗣️ Cambia la frase <span class="tag" id="lTag"></span></h2>
+    <div class="small">Toca la frase limitante para ver el reencuadre.</div>
+    <div id="reframes"></div>
+  </div>
+
+  <div class="card"><h2>📚 Aprendizaje</h2>
+    <label class="f">Minutos de audio o podcast</label><input type="number" inputmode="numeric" data-b="audioMin" placeholder="0">
+    <label class="f">Un error de hoy</label><input type="text" data-b="error.m" placeholder="Qué pasó">
+    <label class="f">Lo que haré distinto</label><input type="text" data-b="error.l" placeholder="Acción concreta">
+  </div>
+</section>
+
+<!-- ============ NOCHE ============ -->
+<section class="view" id="v-noche">
+  <div class="card"><h2>🌙 Diario <span class="tag" id="nTag"></span></h2>
+    <div class="muted">Una línea por pregunta. A las 21:45.</div>
+    <label class="f">1 · ¿Qué aprendí hoy?</label><textarea data-b="night.q1"></textarea>
+    <label class="f">2 · ¿Qué decisión importante tomé?</label><textarea data-b="night.q2"></textarea>
+    <label class="f">3 · ¿Qué hice bien?</label><textarea data-b="night.q3"></textarea>
+    <label class="f">4 · ¿Qué puedo mejorar mañana?</label><textarea data-b="night.q4"></textarea>
+    <label class="f">5 · ¿Qué emoción quiero soltar hoy?</label><textarea data-b="night.q5"></textarea>
+  </div>
+  <div class="card"><h2>🏆 3 victorias del día</h2>
+    <input type="text" data-b="night.wins.0" placeholder="Victoria 1">
+    <input type="text" data-b="night.wins.1" placeholder="Victoria 2" style="margin-top:8px;">
+    <input type="text" data-b="night.wins.2" placeholder="Victoria 3" style="margin-top:8px;">
+    <div class="small" style="margin-top:12px;">¿No se te ocurre? Toca una sugerencia:</div>
+    <div id="winChips" class="chips"></div>
+  </div>
+  <div class="card"><h2>Resumen del día</h2><div id="nightSummary"></div>
+    <button class="btn" id="closeDayBtn" onclick="closeDay()">Cerrar el día</button>
+    <div class="small hide" id="closedMsg" style="margin-top:10px;text-align:center;">✓ Día cerrado. Guarda el celular, lee tus 5 páginas y a dormir a las 23:00. Mañana marcas si cumpliste.</div>
+  </div>
+</section>
+
+<!-- ============ DOMINGO ============ -->
+<section class="view" id="v-domingo">
+  <div class="card"><h2>📅 Semana <span id="wkLabel"></span> <span class="tag" id="wkTag"></span></h2><div id="weekSummary"></div></div>
+  <div class="card"><h2>Calibración</h2>
+    <label class="f">1 · ¿Qué me hizo sentir más vivo esta semana?</label><textarea data-w="q1"></textarea>
+    <label class="f">2 · ¿Qué desafío superé?</label><textarea data-w="q2"></textarea>
+    <label class="f">3 · ¿Qué hábito mantuve sin fallar?</label><textarea data-w="q3"></textarea>
+    <label class="f">4 · ¿Dónde caí y qué aprendí?</label><textarea data-w="q4"></textarea>
+    <label class="f">5 · ¿Cuál es mi ajuste prioritario para la próxima semana?</label><textarea data-w="q5"></textarea>
+  </div>
+  <div class="card"><h2>Los 7 frutos (1-10)</h2><div id="fruits"></div><div id="radar" style="margin-top:10px;"></div></div>
+  <div class="card"><h2>Entorno (una vez al mes)</h2>
+    <label class="check"><input type="checkbox" data-w="env"> Revisé mi entorno y mis 5 personas más cercanas</label>
+    <label class="f">Qué dejé fuera / qué sumé</label><input type="text" data-w="envNote" placeholder="Silencié… / Puse un libro en…">
+    <button class="btn" onclick="closeWeek()">Cerrar la semana</button>
+  </div>
+  <div class="card"><h2>Semanas anteriores</h2><div id="weekHist"></div></div>
+</section>
+
+<!-- ============ PROGRESO ============ -->
+<section class="view" id="v-progreso">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Km totales</div><div class="n" id="pKm">0</div><div class="s" id="pRuns"></div></div>
+    <div class="kpi"><div class="l">Último ritmo</div><div class="n" id="pPace">—</div><div class="s" id="pPaceD"></div></div>
+  </div>
+  <div class="card"><h2>Peso</h2><div id="wChart"></div></div>
+  <div class="card"><h2>Pulso por carrera</h2><div id="hrChart"></div><div class="small">Verde: moderado · rojo: difícil. Menos pulso al mismo ritmo = más eficiente.</div></div>
+  <div class="card" id="goalsCard"><h2>Metas de composición</h2><div id="goals"></div>
+    <details style="margin-top:12px;"><summary>✏️ Actualizar valores de la balanza</summary><div id="goalForm"></div><button class="btn" onclick="saveGoals()">Guardar</button></details>
+  </div>
+  <div class="card hide" id="treatCard"><h2><span id="treatName">Tratamiento</span> <span class="tag" id="treatStatus"></span></h2><div class="small" id="treatNote"></div><div class="doses" id="doses"></div></div>
+  <div class="card"><h2>Historial</h2><div class="small" style="margin-bottom:8px;">Toca un día para ver todo lo que cargaste.</div>
+    <div class="row3"><button class="chipbtn" onclick="hist('dias')">Días</button><button class="chipbtn" onclick="hist('carreras')">Carreras</button><button class="chipbtn" onclick="hist('pesos')">Pesos</button></div>
+    <div id="histList" style="margin-top:8px;"></div>
+  </div>
+  <div class="card"><h2>Tus datos</h2>
+    <div class="small">Se guardan solo en este iPhone. Respalda una vez por semana y guarda el archivo en Drive.</div>
+    <button class="btn" onclick="exportData()">Respaldar datos</button>
+    <button class="btn alt" onclick="document.getElementById('imp').click()">Importar respaldo (también de «Mi Proceso»)</button>
+    <input type="file" id="imp" accept=".json,application/json" class="hide" onchange="importData(this)">
+  </div>
+</section>
+</main>
+
+<nav><div class="in">
+  <button data-v="hoy" class="on"><i>🏠</i>Hoy</button>
+  <button data-v="manana"><i>🌅</i>Mañana</button>
+  <button data-v="dia"><i>☀️</i>Día</button>
+  <button data-v="noche"><i>🌙</i>Noche</button>
+  <button data-v="domingo"><i>📅</i>Domingo</button>
+  <button data-v="progreso"><i>📈</i>Progreso</button>
+</div></nav>
+<div id="toast"></div>
+
+<script>
+const SEED_WEIGHTS = [];
+const SEED_RUNS = [];
+
+const GOALS = [];
+const ROUTINE = [
+  'Domingo · Descanso. Caminata suave opcional. Revisión de la semana.',
+  'Lunes · Caminata o descanso activo.',
+  'Martes · Carrera, ritmo libre.',
+  'Miércoles · Fuerza opcional: peso corporal o pesas ligeras.',
+  'Jueves · Carrera, ritmo libre.',
+  'Viernes · Fuerza opcional: peso corporal o pesas ligeras.',
+  'Sábado · Carrera suave (140-145 lpm).',
+];
+const AFFS = [
+  'Soy una persona disciplinada, enfocada y en constante crecimiento.',
+  'Estoy creando una vida con propósito, paz y abundancia.',
+  'Cada día estoy más cerca de mi mejor versión.',
+  'Hoy actúo con poder y enfoque; aquí mando yo.',
+];
+const REFRAMES = [
+  ['Esto es muy difícil.','Esto es un reto que puedo y voy a superar.'],
+  ['Soy un desastre.','Estoy aprendiendo y mejorando con cada paso.'],
+  ['Tengo que hacer esto.','Elijo hacer esto por mi futuro y mis metas.'],
+  ['No tengo tiempo.','Mis prioridades reales determinan mi agenda.'],
+  ['Esto me arruinó el día.','Esta situación me enseña a fortalecer mi carácter.'],
+];
+const PRINCIPLES = [
+  ['Todo cambio duradero comienza en el interior','Para que las cosas cambien, tú tienes que cambiar.'],
+  ['Tú eres tus decisiones, no tus circunstancias','No puedo controlar lo que me pasó, pero sí lo que hago con eso.'],
+  ['La disciplina es libertad','La disciplina pesa gramos, el arrepentimiento toneladas.'],
+  ['Tu entorno moldea tu mente','Eres el promedio de las cinco personas con las que más te relacionas.'],
+  ['El crecimiento personal es un deber','Invierte más en ti mismo que en cualquier otra cosa.'],
+  ['Los resultados reflejan tu identidad','Actuamos siempre de manera coherente con la imagen que tenemos de nosotros mismos.'],
+  ['Sirve a los demás','El secreto para vivir es dar.'],
+];
+const FRUITS = [
+  ['purpose','Propósito'],['relations','Relaciones auténticas'],['legacy','Legado e impacto'],
+  ['peace','Paz en el caos'],['energy','Energía vital'],['strength','Fortaleza emocional'],['reinvent','Reinvención'],
+];
+const WIN_TIPS = [
+  '🏃 Corrí y terminé la carrera','💧 Llegué a 2 litros de agua','🚶 Caminé 15 min sin el celular',
+  '🌅 Hice el ritual de la mañana completo','🤝 Escuché a alguien sin interrumpir','💼 Avancé un pendiente de la oficina',
+  '🗣️ Cambié una frase limitante','🍽️ Comí bien aunque tenía antojo','💪 Hice fuerza aunque era opcional',
+  '😌 Mantuve la calma en un momento difícil','⏰ Me levanté a la hora','🔥 No me rendí en un día difícil',
+];
+const WATER_GOAL = 2000;
+const KEY = 'sd_app_v1';
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+// ---------- utilidades ----------
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayStr(){return ds(new Date());}
+function dObj(s){return new Date(s+'T12:00:00');}
+function addDays(s,n){const d=dObj(s);d.setDate(d.getDate()+n);return ds(d);}
+function fmtDate(s){const [y,m,d]=s.split('-');return (+d)+' '+MESES[+m-1];}
+function fmtPace(min,km){if(!km)return '—';const p=min/km,m=Math.floor(p),s=Math.round((p-m)*60);return m+"'"+String(s).padStart(2,'0')+'"';}
+function weekKey(s){const d=dObj(s);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd+3);const fy=d.getFullYear();const j4=new Date(fy,0,4,12);const w=1+Math.round(((d-j4)/864e5-3+((j4.getDay()+6)%7))/7);return fy+'-S'+String(w).padStart(2,'0');}
+function weekDays(s){const d=dObj(s);const wd=(d.getDay()+6)%7;const mon=addDays(s,-wd);return [0,1,2,3,4,5,6].map(i=>addDays(mon,i));}
+function getP(o,p){return p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);}
+function setP(o,p,v){const ks=p.split('.');let a=o;ks.slice(0,-1).forEach((k,i)=>{if(a[k]==null)a[k]=/^\d+$/.test(ks[i+1])?[]:{};a=a[k];});a[ks[ks.length-1]]=v;}
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className=bad?'bad':'';t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,1700);}
+
+// ---------- datos ----------
+let S, cur = todayStr(), view = 'hoy', storageOk = true;
+function blank(){return {v:1,weights:clone(SEED_WEIGHTS),runs:clone(SEED_RUNS),days:{},weeks:{},goals:clone(GOALS),affCount:{}};}
+function load(){
+  try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null;}catch(e){S=null;}
+  if(!S||!Array.isArray(S.weights)) S=blank();
+  S.days=S.days||{};S.weeks=S.weeks||{};S.affCount=S.affCount||{};S.goals=S.goals||clone(GOALS);
+}
+function save(){
+  try{const txt=JSON.stringify(S);localStorage.setItem(KEY,txt);storageOk=localStorage.getItem(KEY)===txt;}catch(e){storageOk=false;}
+  $('storeWarn').style.display=storageOk?'none':'block';
+  return storageOk;
+}
+function day(s){s=s||cur;if(!S.days[s])S.days[s]={morning:{grat:['','','']},night:{wins:['','','']},commits:{},contrib:[],water:0,reframes:0};return S.days[s];}
+function peek(s){return S.days[s]||{morning:{},night:{},commits:{},contrib:[]};}
+function week(s){const k=weekKey(s||cur);if(!S.weeks[k])S.weeks[k]={fruits:{}};return S.weeks[k];}
+
+// ---------- estados ----------
+function morningDone(dd){const m=dd.morning||{};const g=(m.grat||[]).filter(x=>x&&x.trim()).length;return !!(m.breath&&g===3&&m.idea&&m.idea.trim()&&m.visu&&m.decl);}
+function morningCount(dd){const m=dd.morning||{};const g=(m.grat||[]).filter(x=>x&&x.trim()).length;return [m.breath,g===3,m.idea&&m.idea.trim(),m.visu,m.decl].filter(Boolean).length;}
+function commitsN(dd){const c=dd.commits||{};return [c.walk,c.phone,c.read].filter(Boolean).length;}
+function nightCount(dd){const n=dd.night||{};const q=['q1','q2','q3','q4','q5'].filter(k=>n[k]&&n[k].trim()).length;const w=(n.wins||[]).filter(x=>x&&x.trim()).length;return {q,w,done:!!n.done};}
+function streak(){
+  let s=todayStr(),n=0;const ok=x=>commitsN(peek(x))===3;
+  if(!ok(s))s=addDays(s,-1);
+  while(ok(s)){n++;s=addDays(s,-1);}
+  return n;
+}
+function ranOn(s){return S.runs.filter(r=>r.date===s);}
+
+// ---------- vistas ----------
+function go(v){
+  view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  render();window.scrollTo(0,0);
+}
+function render(){
+  const d=dObj(cur);
+  $('hello').textContent='Hola'+(S.name?', '+S.name:'');
+  $('dateLabel').textContent=DIAS[d.getDay()]+' '+fmtDate(cur)+(cur===todayStr()?' · hoy':'');
+  $('dayPick').value=cur;
+  fillBindings();
+  ({hoy:rHoy,manana:rManana,dia:rDia,noche:rNoche,domingo:rDomingo,progreso:rProgreso})[view]();
+}
+function fillBindings(){
+  document.querySelectorAll('[data-b]').forEach(el=>{
+    const s=el.dataset.d==='yest'?addDays(cur,-1):cur;
+    const v=getP(peek(s),el.dataset.b);
+    if(el.type==='checkbox'){el.checked=!!v;const c=el.closest('.check');if(c)c.classList.toggle('done',!!v);}
+    else if(document.activeElement!==el) el.value=v==null?'':v;
+  });
+  const w=S.weeks[weekKey(cur)]||{};
+  document.querySelectorAll('[data-w]').forEach(el=>{
+    const v=w[el.dataset.w];
+    if(el.type==='checkbox')el.checked=!!v; else if(document.activeElement!==el) el.value=v==null?'':v;
+  });
+}
+document.addEventListener('input',onBind);document.addEventListener('change',onBind);
+function onBind(e){
+  const el=e.target;
+  if(el.dataset.b){
+    const s=el.dataset.d==='yest'?addDays(cur,-1):cur;
+    let v=el.type==='checkbox'?el.checked:(el.type==='number'?(el.value===''?null:+el.value):el.value);
+    setP(day(s),el.dataset.b,v);save();
+    if(el.type==='checkbox'){const c=el.closest('.check');if(c)c.classList.toggle('done',el.checked);toast(el.checked?'✓ Marcado':'Desmarcado');render();}
+  } else if(el.dataset.w){
+    const v=el.type==='checkbox'?el.checked:el.value;
+    week()[el.dataset.w]=v;save();
+  }
+}
+
+function rHoy(){
+  const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const last=ws[ws.length-1],first=ws[0];
+  $('kW').innerHTML=last?last.kg.toFixed(2)+' <small>kg</small>':'—';
+  $('kWd').textContent=last?((last.kg-first.kg<=0?'▼ ':'▲ ')+Math.abs(last.kg-first.kg).toFixed(2)+' kg desde el inicio'):'';
+  $('kStreak').innerHTML=streak()+' <small>días</small>';
+  const dd=peek(cur),y=peek(addDays(cur,-1)),nc=nightCount(dd),dow=dObj(cur).getDay();
+  const runs=ranOn(cur);
+  const steps=[
+    ['manana','🌅 Ritual de la mañana','5:30 · '+morningCount(dd)+'/5 pasos',morningDone(dd)],
+    ['manana','☑️ Anoche: celular fuera y 5 páginas','se marca al despertar',(y.commits||{}).phone&&(y.commits||{}).read],
+    ['dia','🏃 Ejercicio',ROUTINE[dow].split(' · ')[1],runs.length>0||!!dd.strength],
+    ['dia','💧 Agua y creatina',(dd.water||0)+' ml · creatina '+(dd.creatine?'✓':'pendiente'),(dd.water||0)>=WATER_GOAL&&!!dd.creatine],
+    ['dia','🚶 Caminata 15 min sin pantallas','al final del trabajo',!!(dd.commits||{}).walk],
+    ['dia','🤝 Un acto de contribución',(dd.contrib||[]).length+' registrado(s)',(dd.contrib||[]).length>0],
+    ['noche','🌙 Diario y 3 victorias','21:45 · '+nc.q+'/5 preguntas · '+nc.w+'/3 victorias',nc.done],
+  ];
+  if(dow===0){const w=S.weeks[weekKey(cur)]||{};steps.push(['domingo','📅 Revisión de la semana','5 preguntas y 7 frutos',!!w.done]);}
+  const ok=steps.filter(s=>s[3]).length;
+  $('dayScore').textContent=ok+'/'+steps.length;$('dayScore').className='tag'+(ok===steps.length?' ok':'');
+  $('todaySteps').innerHTML=steps.map((s,i)=>`<div class="step ${s[3]?'ok':''}"><div class="dot">${s[3]?'✓':i+1}</div><div class="t">${s[1]}<small>${esc(s[2])}</small></div><button class="go" onclick="go('${s[0]}')">Ir ›</button></div>`).join('');
+  const w=dd.water||0;$('hWater').textContent=w;$('hWaterBar').style.width=Math.min(100,w/WATER_GOAL*100)+'%';
+  const p=PRINCIPLES[Math.floor(dObj(cur)/864e5)%7];
+  $('pQuote').innerHTML=`«${esc(p[1])}»<small>${esc(p[0])}</small>`;
+}
+
+function rManana(){
+  const dd=peek(cur),m=dd.morning||{};
+  const n=morningCount(dd);$('mTag').textContent=n+'/5';$('mTag').className='tag'+(n===5?' ok':'');
+  const w=S.weights.find(x=>x.date===cur);$('mKg').value=w?w.kg:'';
+  $('yLabel').textContent='('+fmtDate(addDays(cur,-1))+')';
+  tagOk('tBreath',m.breath);tagOk('tVisu',m.visu);
+  $('declBtn').classList.toggle('done',!!m.decl);
+  $('affList').innerHTML=AFFS.map((a,i)=>`<div class="aff ${(m.aff||{})[i]?'done':''}" onclick="startAff(${i})"><span>${esc(a)}</span><b>${(m.aff||{})[i]?'✓':''} ${S.affCount[i]||0}×</b></div>`).join('');
+}
+function tagOk(id,ok){$(id).textContent=ok?'✓ hecho':'pendiente';$(id).className='tag '+(ok?'ok':'pend');}
+
+function rDia(){
+  const dd=peek(cur),dow=dObj(cur).getDay();
+  $('routineToday').textContent=ROUTINE[dow];
+  const runs=ranOn(cur);
+  $('runsToday').innerHTML=runs.map(r=>`<div class="item"><div>${r.km.toFixed(2)} km · ${fmtPace(r.min,r.km)}<small>${r.hr?r.hr+' lpm · ':''}${r.eff==='dif'?'Difícil':'Moderado'}</small></div></div>`).join('');
+  const w=dd.water||0;$('dWater').textContent=w;$('dWaterBar').style.width=Math.min(100,w/WATER_GOAL*100)+'%';
+  $('wTag').textContent=w>=WATER_GOAL?'✓ meta':Math.round(w/WATER_GOAL*100)+'%';$('wTag').className='tag'+(w>=WATER_GOAL?' ok':'');
+  const c=commitsN(dd);$('cTag').textContent=c+'/3';$('cTag').className='tag'+(c===3?' ok':'');
+  $('ctList').innerHTML=(dd.contrib||[]).map((x,i)=>`<div class="item"><div>${esc(x.type)}<small>${esc(x.desc)}${x.feel?' · '+esc(x.feel):''}</small></div><button class="x" onclick="delContrib(${i})">×</button></div>`).join('');
+  $('lTag').textContent=(dd.reframes||0)+' usada(s) hoy';
+  $('reframes').innerHTML=REFRAMES.map((r,i)=>`<details><summary>«${esc(r[0])}»</summary><p>→ ${esc(r[1])}</p><button class="chipbtn" style="margin-top:8px;width:100%;" onclick="useReframe()">La usé hoy</button></details>`).join('');
+}
+
+function rNoche(){
+  const dd=peek(cur),nc=nightCount(dd);
+  $('nTag').textContent=nc.q+'/5';$('nTag').className='tag'+(nc.q===5?' ok':'');
+  const runs=ranOn(cur),km=runs.reduce((a,r)=>a+r.km,0);
+  const rows=[
+    ['Ritual de la mañana',morningDone(dd)?'✓':morningCount(dd)+'/5'],
+    ['Ejercicio',runs.length?km.toFixed(2)+' km':(dd.strength?'Fuerza ✓':'—')],
+    ['Agua',(dd.water||0)+' ml'],['Creatina',dd.creatine?'✓':'—'],
+    ['Caminata sin pantallas',(dd.commits||{}).walk?'✓':'—'],
+    ['Contribución',(dd.contrib||[]).length||'—'],
+    ['Victorias',nc.w+'/3'],
+  ];
+  $('nightSummary').innerHTML=rows.map(r=>`<div class="item"><div>${r[0]}</div><b>${r[1]}</b></div>`).join('');
+  $('winChips').innerHTML=WIN_TIPS.map((t,i)=>`<button class="chip" onclick="addWin(${i})">${esc(t)}</button>`).join('');
+  $('closeDayBtn').classList.toggle('hide',nc.done);$('closedMsg').classList.toggle('hide',!nc.done);
+}
+
+function rDomingo(){
+  const k=weekKey(cur),w=S.weeks[k]||{fruits:{}},days=weekDays(cur);
+  $('wkLabel').textContent=fmtDate(days[0])+' – '+fmtDate(days[6]);
+  $('wkTag').textContent=w.done?'✓ cerrada':'abierta';$('wkTag').className='tag'+(w.done?' ok':'');
+  const md=days.filter(s=>morningDone(peek(s))).length,nd=days.filter(s=>nightCount(peek(s)).done).length,cd=days.filter(s=>commitsN(peek(s))===3).length;
+  const km=S.runs.filter(r=>days.includes(r.date)).reduce((a,r)=>a+r.km,0);
+  const wat=Math.round(days.reduce((a,s)=>a+(peek(s).water||0),0)/7);
+  $('weekSummary').innerHTML=[['Mañanas completas',md+'/7'],['Noches cerradas',nd+'/7'],['Días con 3/3 compromisos',cd+'/7'],['Km corridos',km.toFixed(1)],['Agua promedio',wat+' ml']].map(r=>`<div class="item"><div>${r[0]}</div><b>${r[1]}</b></div>`).join('');
+  const f=w.fruits||{};
+  $('fruits').innerHTML=FRUITS.map(([k2,n])=>`<div class="slider"><span>${n}</span><input type="range" min="1" max="10" value="${f[k2]||5}" oninput="setFruit('${k2}',this.value)"><b id="fv-${k2}">${f[k2]||'–'}</b></div>`).join('');
+  drawRadar(f);
+  const ks=Object.keys(S.weeks).filter(x=>x!==k&&S.weeks[x].fruits&&Object.keys(S.weeks[x].fruits).length).sort().reverse();
+  $('weekHist').innerHTML=ks.length?ks.map(x=>{const fr=S.weeks[x].fruits;const v=Object.values(fr).map(Number);const avg=(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1);return `<div class="item"><div>${x}<small>${esc(S.weeks[x].q5||'')}</small></div><b>${avg}</b></div>`;}).join(''):'<div class="small">Aún no hay semanas cerradas.</div>';
+}
+function setFruit(k,v){const w=week();w.fruits=w.fruits||{};w.fruits[k]=+v;$('fv-'+k).textContent=v;save();drawRadar(w.fruits);}
+function drawRadar(f){
+  const W=300,c=150,R=110,n=FRUITS.length;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [c+r*Math.cos(a),c+r*Math.sin(a)];};
+  let g='';
+  [2,4,6,8,10].forEach(l=>{g+=`<polygon points="${FRUITS.map((_,i)=>pt(i,R*l/10).join(',')).join(' ')}" fill="none" stroke="#26363b"/>`;});
+  FRUITS.forEach((fr,i)=>{const [x,y]=pt(i,R);g+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#26363b"/>`;const [lx,ly]=pt(i,R+22);g+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${fr[1].split(' ')[0]}</text>`;});
+  if(Object.keys(f||{}).length){g+=`<polygon points="${FRUITS.map((fr,i)=>pt(i,R*(f[fr[0]]||0)/10).join(',')).join(' ')}" fill="rgba(52,179,138,.3)" stroke="#34b38a" stroke-width="2"/>`;}
+  $('radar').innerHTML=`<svg viewBox="0 0 ${W} ${W}" width="100%">${g}</svg>`;
+}
+
+function rProgreso(){
+  const runs=[...S.runs].sort((a,b)=>a.date.localeCompare(b.date));
+  $('pKm').innerHTML=runs.reduce((a,r)=>a+r.km,0).toFixed(1)+' <small>km</small>';$('pRuns').textContent=runs.length+' carreras';
+  const lr=runs[runs.length-1];$('pPace').textContent=lr?fmtPace(lr.min,lr.km):'—';$('pPaceD').textContent=lr?fmtDate(lr.date):'';
+  drawWeight();drawHr(runs);
+  const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));const lastKg=ws.length?ws[ws.length-1].kg:null;
+  $('goals').innerHTML=S.goals.map(g=>{
+    const curv=g.k==='peso'?lastKg:g.current;let pct;
+    if(curv==null)pct=0;else if(g.low){const t=g.start-g.target;pct=t>0?Math.max(0,Math.min(100,(g.start-curv)/t*100)):100;}else{const t=g.target-g.start;pct=curv>=g.target?100:Math.max(0,Math.min(100,(curv-g.start)/t*100));}
+    return `<div class="goal"><div class="top"><span>${g.name}${g.prio?' · <span style="color:var(--clay)">prioridad</span>':''}</span><span><b>${curv==null?'—':curv+g.unit}</b> → ${g.target}${g.unit}</span></div><div class="bar"><div class="fill ${g.prio?'clay':''}" style="width:${pct.toFixed(0)}%"></div></div></div>`;
+  }).join('')+(S.goalsDate?`<div class="small" style="margin-top:8px;">Balanza actualizada: ${fmtDate(S.goalsDate)}</div>`:'<div class="small" style="margin-top:8px;">Metas definidas el 24/09. Referencia general, no reemplaza indicación médica.</div>');
+  $('goalForm').innerHTML=S.goals.filter(g=>g.k!=='peso').map(g=>`<label class="f">${g.name}${g.unit?' ('+g.unit.trim()+')':''}</label><input type="number" step="0.1" inputmode="decimal" id="g-${g.k}" value="${g.current}">`).join('');
+  const tr=S.treatment;$('treatCard').classList.toggle('hide',!tr);
+  if(tr){$('treatName').textContent=tr.name||'Tratamiento';$('treatStatus').textContent=tr.status||'';$('treatNote').textContent=tr.note||'';$('doses').innerHTML=(tr.doses||[]).map((d,i)=>`<div class="dose">${i+1}<small>${esc(d)}</small></div>`).join('');}
+  $('goalsCard').classList.toggle('hide',!S.goals.length);
+  hist(window._hist||'dias');
+}
+function drawWeight(){
+  const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));
+  if(ws.length<2){$('wChart').innerHTML='<div class="small">Faltan datos.</div>';return;}
+  const W=320,H=170,P=28,kg=ws.map(w=>w.kg),gp=(S.goals.find(g=>g.k==='peso')||{}).target,mn=Math.floor(Math.min(...kg,gp||Infinity)-1),mx=Math.ceil(Math.max(...kg)+1);
+  const t0=dObj(ws[0].date),t1=dObj(ws[ws.length-1].date),span=Math.max(1,t1-t0);
+  const X=w=>P+(dObj(w.date)-t0)/span*(W-P-8),Y=v=>8+(mx-v)/(mx-mn)*(H-30);
+  let g='';for(let v=mn;v<=mx;v+=Math.max(1,Math.round((mx-mn)/4))){g+=`<line x1="${P}" x2="${W-4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#26363b"/><text x="2" y="${Y(v)+3}">${v}</text>`;}
+  if(gp)g+=`<line x1="${P}" x2="${W-4}" y1="${Y(gp)}" y2="${Y(gp)}" stroke="#d8b34a" stroke-dasharray="4 4"/><text x="${W-4}" y="${Y(gp)-4}" text-anchor="end" style="fill:#d8b34a">meta ${gp}</text>`;
+  g+=`<polyline fill="none" stroke="#34b38a" stroke-width="2.5" points="${ws.map(w=>X(w)+','+Y(w.kg)).join(' ')}"/>`;
+  g+=ws.map(w=>`<circle cx="${X(w)}" cy="${Y(w.kg)}" r="3" fill="#d8b34a"/>`).join('');
+  g+=`<text x="${P}" y="${H-4}">${fmtDate(ws[0].date)}</text><text x="${W-4}" y="${H-4}" text-anchor="end">${fmtDate(ws[ws.length-1].date)}</text>`;
+  $('wChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+function drawHr(runs){
+  const rs=runs.filter(r=>r.hr).slice(-30);if(!rs.length){$('hrChart').innerHTML='';return;}
+  const W=320,H=150,mn=120,mx=175,bw=(W-30)/rs.length;
+  const Y=v=>8+(mx-v)/(mx-mn)*(H-28);
+  let g='';[130,145,160].forEach(v=>{g+=`<line x1="26" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#26363b"/><text x="0" y="${Y(v)+3}">${v}</text>`;});
+  g+=rs.map((r,i)=>`<rect x="${28+i*bw}" y="${Y(r.hr)}" width="${Math.max(2,bw-2)}" height="${H-20-Y(r.hr)}" rx="2" fill="${r.eff==='dif'?'#e07a5f':'#34b38a'}"/>`).join('');
+  g+=`<text x="28" y="${H-4}">${fmtDate(rs[0].date)}</text><text x="${W}" y="${H-4}" text-anchor="end">${fmtDate(rs[rs.length-1].date)}</text>`;
+  $('hrChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+function openDay(s){cur=s;go('hoy');toast('Viendo '+fmtDate(s)+'. Usa la fecha de arriba para volver a hoy.');}
+function hist(t){
+  window._hist=t;let h='';
+  if(t==='dias'){
+    const ks=Object.keys(S.days).sort().reverse().slice(0,60);
+    h=ks.length?ks.map(s=>{const d=S.days[s],n=d.night||{},m=d.morning||{},c=d.commits||{};
+      const runs=ranOn(s),wt=S.weights.find(w=>w.date===s);
+      const rows=[];const R=(k,v)=>{if(v)rows.push('<b>'+k+'</b><span>'+v+'</span>');};
+      R('Peso',wt?wt.kg.toFixed(2)+' kg':'');
+      R('Mañana',morningDone(d)?'✓ completa':(morningCount(d)?morningCount(d)+'/5 pasos':''));
+      R('Gratitud',(m.grat||[]).filter(Boolean).map(esc).join(' · '));
+      R('Idea',esc(m.idea||''));
+      R('Ejercicio',runs.map(r=>r.km.toFixed(2)+' km · '+fmtPace(r.min,r.km)).join(', ')||(d.strength?'Fuerza ✓':''));
+      R('Agua',d.water?d.water+' ml':'');R('Creatina',d.creatine?'✓':'');
+      R('Compromisos',(c.walk?'🚶':'·')+' '+(c.phone?'📵':'·')+' '+(c.read?'📖':'·')+'  '+commitsN(d)+'/3');
+      R('Contribución',(d.contrib||[]).map(x=>esc(x.type)+': '+esc(x.desc)).join(' · '));
+      R('Audio',d.audioMin?d.audioMin+' min':'');
+      R('Error',d.error&&d.error.m?esc(d.error.m)+(d.error.l?' → '+esc(d.error.l):''):'');
+      ['q1','q2','q3','q4','q5'].forEach((k,i)=>R(['Aprendí','Decidí','Hice bien','Mejorar','Soltar'][i],esc(n[k]||'')));
+      R('Victorias',(n.wins||[]).filter(Boolean).map(esc).join(' · '));
+      return `<details><summary>${DIAS[dObj(s).getDay()]} ${fmtDate(s)} · ${morningDone(d)?'🌅':''}${n.done?'🌙':''} ${commitsN(d)}/3</summary><div class="hl">${rows.join('')||'<span>Sin datos.</span>'}</div><button class="chipbtn" style="width:100%;margin-top:10px;" onclick="openDay('${s}')">Abrir este día para editar</button></details>`;}).join(''):'<div class="small">Aún no hay días registrados.</div>';
+  } else if(t==='carreras'){
+    h=[...S.runs].map((r,i)=>[r,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)).map(([r,i])=>`<div class="item"><div>${r.km.toFixed(2)} km · ${fmtPace(r.min,r.km)}<small>${fmtDate(r.date)} · ${r.hr?r.hr+' lpm':'—'} · ${r.eff==='dif'?'Difícil':'Moderado'}</small></div><button class="x" onclick="delRun(${i})">×</button></div>`).join('');
+  } else {
+    h=[...S.weights].map((w,i)=>[w,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)).map(([w,i])=>`<div class="item"><div>${w.kg.toFixed(2)} kg<small>${fmtDate(w.date)} · ${esc(w.when||'')}</small></div><button class="x" onclick="delWeight(${i})">×</button></div>`).join('');
+  }
+  $('histList').innerHTML=h;
+}
+
+// ---------- acciones ----------
+function saveWeight(){
+  const kg=parseFloat($('mKg').value);if(!kg){toast('Escribe el peso',true);return;}
+  const i=S.weights.findIndex(w=>w.date===cur);const rec={date:cur,kg,when:'En ayunas (mañana)'};
+  if(i>=0)S.weights[i]=rec;else S.weights.push(rec);
+  S.weights.sort((a,b)=>a.date.localeCompare(b.date));save();toast('✓ Peso guardado');render();
+}
+let timer=null;
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function mmss(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function startBreath(){
+  stopTimer();let t=0;const T=120,ball=$('breathBall'),ph=['Inhala','Sostén','Exhala'];
+  $('breathBtn').textContent='Detener';$('breathBtn').onclick=()=>{stopTimer();resetBreath();};
+  const tick=()=>{const p=Math.floor(t/4)%3;ball.textContent=ph[p];ball.classList.toggle('big',p<2);$('breathTime').textContent=mmss(T-t);
+    if(t>=T){stopTimer();setP(day(),'morning.breath',true);save();toast('✓ Respiración completa');resetBreath();render();}t++;};
+  tick();timer=setInterval(tick,1000);
+}
+function resetBreath(){$('breathBall').textContent='Listo';$('breathBall').classList.remove('big');$('breathTime').textContent='2:00';$('breathBtn').textContent='Empezar';$('breathBtn').onclick=startBreath;}
+function startVisu(){
+  stopTimer();let t=60;$('visuBtn').textContent='Detener';$('visuBtn').onclick=()=>{stopTimer();resetVisu();};
+  const tick=()=>{$('visuTime').textContent=mmss(t);if(t<=0){stopTimer();setP(day(),'morning.visu',true);save();toast('✓ Visualización completa');resetVisu();render();}t--;};
+  tick();timer=setInterval(tick,1000);
+}
+function resetVisu(){$('visuTime').textContent='1:00';$('visuBtn').textContent='Empezar';$('visuBtn').onclick=startVisu;}
+function toggleDecl(){const m=day().morning;m.decl=!m.decl;save();if(m.decl)toast('✓ Declaración hecha');render();}
+function startAff(i){
+  stopTimer();let t=30;const el=$('affTime');el.classList.remove('hide');
+  const tick=()=>{el.textContent='«'+AFFS[i].split(' ').slice(0,3).join(' ')+'…» '+mmss(t);if(t<=0){stopTimer();el.classList.add('hide');const m=day().morning;m.aff=m.aff||{};m.aff[i]=true;S.affCount[i]=(S.affCount[i]||0)+1;save();toast('✓ Afirmación');render();}t--;};
+  tick();timer=setInterval(tick,1000);
+}
+function saveRun(){
+  const km=parseFloat($('rKm').value),min=parseFloat($('rMin').value),hr=parseInt($('rHr').value)||null,eff=$('rEff').value;
+  if(!km||!min){toast('Completa km y tiempo',true);return;}
+  S.runs.push({date:cur,km,min,hr,eff});S.runs.sort((a,b)=>a.date.localeCompare(b.date));save();
+  ['rKm','rMin','rHr'].forEach(i=>$(i).value='');toast('✓ Carrera guardada · '+fmtPace(min,km));render();
+}
+function addWater(ml){const d=day();d.water=Math.max(0,(d.water||0)+ml);const ok=save();toast(ok?'✓ '+d.water+' ml hoy':'⚠ No se pudo guardar',!ok);render();}
+function addWaterCustom(){const v=parseInt($('wCustom').value);if(!v){toast('Escribe los ml (negativo para restar)',true);return;}$('wCustom').value='';addWater(v);}
+function addContrib(){
+  const desc=$('ctDesc').value.trim();if(!desc){toast('Describe lo que hiciste',true);return;}
+  day().contrib.push({type:$('ctType').value,desc,feel:$('ctFeel').value.trim()});$('ctDesc').value='';$('ctFeel').value='';save();toast('✓ Contribución guardada');render();
+}
+function delContrib(i){if(confirm('¿Quitar esta contribución?')){day().contrib.splice(i,1);save();render();}}
+function useReframe(){const d=day();d.reframes=(d.reframes||0)+1;save();toast('✓ Bien hecho');render();}
+function addWin(i){
+  const n=day().night;n.wins=n.wins||['','',''];const t=WIN_TIPS[i].replace(/^\S+\s/,'');
+  const j=[0,1,2].find(k=>!(n.wins[k]&&n.wins[k].trim()));
+  if(j===undefined){toast('Ya tienes 3 victorias. Borra una para cambiarla.',true);return;}
+  n.wins[j]=t;save();toast('✓ Victoria '+(j+1));render();
+}
+function closeDay(){
+  const nc=nightCount(peek(cur));
+  if(nc.q<5||nc.w<3){if(!confirm('Te faltan '+(5-nc.q)+' pregunta(s) y '+(3-nc.w)+' victoria(s). ¿Cerrar igual?'))return;}
+  day().night.done=true;save();toast('✓ Día cerrado');render();
+}
+function closeWeek(){const w=week();w.done=true;save();toast('✓ Semana cerrada');render();}
+function saveGoals(){S.goals.forEach(g=>{if(g.k==='peso')return;const v=parseFloat($('g-'+g.k).value);if(!isNaN(v))g.current=v;});S.goalsDate=todayStr();save();toast('✓ Metas actualizadas');render();}
+function delRun(i){const r=S.runs[i];if(confirm('¿Quitar la carrera del '+fmtDate(r.date)+' ('+r.km+' km)?')){S.runs.splice(i,1);save();render();}}
+function delWeight(i){const w=S.weights[i];if(confirm('¿Quitar el peso del '+fmtDate(w.date)+' ('+w.kg+' kg)?')){S.weights.splice(i,1);save();render();}}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify({app:'salud-y-desarrollo',exported:new Date().toISOString(),data:S},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo_salud_desarrollo_'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{
+    const j=JSON.parse(rd.result);
+    if(j.app==='salud-y-desarrollo'&&j.data){if(!confirm('Esto reemplaza todos los datos de la app por los del respaldo. ¿Seguir?'))return;S=j.data;load2();save();toast('✓ Respaldo cargado');render();return;}
+    if(Array.isArray(j.weights)||Array.isArray(j.runs)){
+      let nw=0,nr=0;
+      (j.weights||[]).forEach(w=>{if(w&&w.date&&w.kg&&!S.weights.some(x=>x.date===w.date&&x.kg===w.kg)){S.weights.push({date:w.date,kg:+w.kg,when:w.when||''});nw++;}});
+      (j.runs||[]).forEach(r=>{if(r&&r.date&&r.km&&!S.runs.some(x=>x.date===r.date&&x.km===r.km)){S.runs.push({date:r.date,km:+r.km,min:+r.min,hr:r.hr||null,eff:r.eff||'mod'});nr++;}});
+      S.weights.sort((a,b)=>a.date.localeCompare(b.date));S.runs.sort((a,b)=>a.date.localeCompare(b.date));save();
+      toast('✓ De «Mi Proceso»: '+nw+' pesos y '+nr+' carreras nuevas');render();return;
+    }
+    toast('Archivo no reconocido',true);
+  }catch(e){toast('No se pudo leer el archivo',true);} finally{inp.value='';}};
+  rd.readAsText(f);
+}
+function load2(){S.days=S.days||{};S.weeks=S.weeks||{};S.affCount=S.affCount||{};S.goals=S.goals||clone(GOALS);S.weights=S.weights||[];S.runs=S.runs||[];}
+
+// ---------- inicio ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopTimer();go(b.dataset.v);});
+$('dayPick').onchange=e=>{if(e.target.value){cur=e.target.value;stopTimer();render();}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=todayStr();if(t!==window._lastToday){window._lastToday=t;cur=t;render();}}});
+window._lastToday=todayStr();
+load();save();
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if(!S.weights.length&&!S.runs.length&&!Object.keys(S.days).length){setTimeout(()=>toast('Primera vez: importa tu respaldo en 📈 Progreso'),800);}
+(function(){const h=new Date().getHours();if(h>=19||h<4)view='noche';else if(h>=4&&h<9&&!morningDone(peek(cur)))view='manana';go(view);})();
+</script>
+</body>
+</html>
