@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin internet. Los datos personales no pasan por aquí: viven en el iPhone.
-const CACHE = 'sd-v2';
+const CACHE = 'sd-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
